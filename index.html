@@ -1337,6 +1337,16 @@
 
     var shareBtn = ev.target.closest('.btn-share-fallback');
     if(shareBtn){
+      // FIX «двойного окна»: кнопка внутри уже привязанного <klassik-share>
+      // обслуживается компонентом share.js (модальное окно «Отправить коллегам»).
+      // Делегированный fallback-обработчик в этом случае должен молчать,
+      // иначе navigator.share() открывает второе, системное окно поверх модального.
+      var ownerSlot = shareBtn.closest('.share-slot');
+      if(shareBtn.closest('klassik-share') ||
+         (ownerSlot && ownerSlot.getAttribute('data-share-bound') === '1')){
+        return;
+      }
+
       var slot = shareBtn.closest('.share-slot');
       var text = slot ? slot.getAttribute('data-share-text') : '';
       var id = slot ? slot.getAttribute('data-id') : (shareBtn.getAttribute('data-id') || '');
